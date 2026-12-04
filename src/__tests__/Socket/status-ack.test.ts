@@ -28,7 +28,7 @@ it.each([
 	})
 	const status: BinaryNode = {
 		tag: 'status',
-		attrs: { id: 'status-001', from: 'status@broadcast', participant: '1234@lid', type: 'media' }
+		attrs: { id: 'status-001', from: 'status@broadcast', participant: '1234@lid', type: 'media', t: '1700000000' }
 	}
 	if (offline !== undefined) {
 		status.attrs.offline = offline

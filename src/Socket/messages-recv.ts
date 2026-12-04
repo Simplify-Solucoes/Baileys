@@ -2340,7 +2340,7 @@ export const makeMessagesRecvSocket = (config: SocketConfig) => {
 	const offlineNodeProcessor = makeOfflineNodeProcessor(
 		new Map<MessageType, (node: BinaryNode) => Promise<void>>([
 			['message', node => socketTaskGuard.run(() => handleMessage(node))],
-			['status', node => socketTaskGuard.run(() => sendMessageAck(node))],
+			['status', node => socketTaskGuard.run(() => handleMessage(node))],
 			['call', node => socketTaskGuard.run(() => handleCall(node))],
 			['receipt', node => socketTaskGuard.run(() => handleReceipt(node))],
 			['notification', node => socketTaskGuard.run(() => handleNotification(node))]
@@ -2428,8 +2428,9 @@ export const makeMessagesRecvSocket = (config: SocketConfig) => {
 		await processNode('message', node, 'processing message', handleMessage)
 	})
 
-	ws.on('CB:status', async (status: BinaryNode) => {
-		await processNode('status', status, 'acknowledging status', node => sendMessageAck(node))
+	// Status stanzas must be handled to release messages queued behind them.
+	ws.on('CB:status', async (node: BinaryNode) => {
+		await processNode('status', node, 'processing status', handleMessage)
 	})
 
 	ws.on('CB:call', async (node: BinaryNode) => {
